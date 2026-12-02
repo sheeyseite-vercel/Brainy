@@ -116,22 +116,54 @@
     });
   }
 
-  /* voice dictation (only if the WebView supports it) */
+  /* voice dictation: native Android recognizer in the app, Web Speech API in a browser */
+  var mic = $('#mic');
+  var Cap = window.Capacitor;
+  var Native = Cap && Cap.Plugins && Cap.Plugins.SpeechRecognition;
+  var isNative = !!(Cap && typeof Cap.isNativePlatform === 'function' && Cap.isNativePlatform() && Native);
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (SR) {
-    var mic = $('#mic');
+  var recBusy = false;
+  function appendSpoken(text) {
+    if (!text) return;
+    var inp = $('#inp');
+    inp.value = (inp.value && !/\s$/.test(inp.value) ? inp.value + ' ' : inp.value) + text;
+    inp.focus();
+  }
+  function setRec(on) { recBusy = on; mic.classList.toggle('rec', on); }
+  function dictateNative() {
+    var lang = navigator.language || 'en-US';
+    Native.checkPermissions().then(function (st) {
+      if (st && st.speechRecognition === 'granted') return st;
+      return Native.requestPermissions();
+    }).then(function (st) {
+      if (!st || st.speechRecognition !== 'granted') { toast('Allow microphone access to dictate'); return null; }
+      return Native.available().then(function (av) {
+        if (!av || !av.available) { toast('Speech recognition is not available on this phone'); return null; }
+        setRec(true);
+        return Native.start({ language: lang, maxResults: 1, prompt: 'Speak now', partialResults: false, popup: true });
+      });
+    }).then(function (res) {
+      if (res && res.matches && res.matches.length) appendSpoken(res.matches[0]);
+    }).catch(function () {
+      toast('Could not hear you, try again');
+    }).then(function () { setRec(false); });
+  }
+  function dictateWeb() {
+    try {
+      var r = new SR();
+      r.lang = navigator.language || 'en-US';
+      r.onresult = function (e) { appendSpoken(e.results[0][0].transcript); };
+      r.onerror = function () { toast('Voice input unavailable'); };
+      r.onend = function () { setRec(false); };
+      setRec(true);
+      r.start();
+    } catch (e) { setRec(false); toast('Voice input unavailable'); }
+  }
+  if (isNative || SR) {
     mic.hidden = false;
     mic.addEventListener('click', function () {
-      try {
-        var r = new SR();
-        r.lang = 'en-US';
-        r.onresult = function (e) {
-          var inp = $('#inp');
-          inp.value = (inp.value ? inp.value + ' ' : '') + e.results[0][0].transcript;
-        };
-        r.onerror = function () { toast('Voice input unavailable'); };
-        r.start();
-      } catch (e) { toast('Voice input unavailable'); }
+      if (recBusy) return;
+      if (isNative) dictateNative(); else dictateWeb();
     });
   }
 
