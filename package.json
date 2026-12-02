@@ -1,0 +1,11 @@
+{
+  "name": "brainy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Brainy - offline brain dump, notes and journal",
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  }
+}
