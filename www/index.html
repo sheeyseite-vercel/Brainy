@@ -15,48 +15,28 @@
 <div class="blob b-coral"></div>
 <div class="row" style="align-items:flex-start">
 <div><p class="sub" id="today">&nbsp;</p><h1>What's on<br>your mind?</h1></div>
+<button class="icon-btn" id="openSettings" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 </div>
 <div class="paper">
-<textarea class="lined" id="inp" aria-label="Type your thought" placeholder="Just start writing…" style="height:128px"></textarea>
+<textarea class="lined" id="inp" aria-label="Type your thought" placeholder="Just start writing… use #tags too" style="height:128px"></textarea>
+<div class="chips" id="dumpTags"></div>
 <div class="row">
-<button class="ghost" id="mic" aria-label="Voice dictation" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v4"/></svg></button>
-<span></span>
-<button id="dumpBtn" class="btn" style="background:var(--coral);box-shadow:0 10px 22px rgba(214,58,98,.35)"><span>Dump it</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+<button class="ghost" id="micGo" aria-label="Record a voice note"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v4"/></svg></button>
+<button id="dumpBtn" class="btn" style="background:var(--coral);box-shadow:0 10px 22px rgba(214,58,98,.35)"><span>Save</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
 </div></div>
-<button class="inbox" id="inboxBtn"><span style="font-size:16px;font-weight:700;color:#7A2E12">Thoughts waiting to be sorted</span><span class="pill-n" id="inboxCount">0</span></button>
-<h2>Just dumped</h2>
-<div id="list" style="display:flex;flex-direction:column;gap:10px"></div>
-<p style="font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Stays on your device. Works offline.</p>
-</section>
-
-<!-- Sort -->
-<section class="screen" id="sort">
-<div class="blob b-coral" style="left:-110px;right:auto"></div>
-<div class="row" style="align-items:flex-start"><div><p class="sub" id="sortCount">&nbsp;</p><h1>Sort it out</h1></div>
-<button class="small-btn" data-go="dump">Later</button></div>
-<div id="sortEmpty" class="empty" style="display:none">All sorted. Nothing waiting.<br><br><button class="btn" data-go="dump" style="background:var(--coral);margin:0 auto">Back to dump</button></div>
-<div id="sortMain" style="display:flex;flex-direction:column;gap:18px">
-<div class="bar"><div id="sortBar" style="width:0%"></div></div>
-<div class="stack"><div class="b1"></div><div class="b2"></div>
-<div class="big"><span class="when" id="sortWhen"></span><p class="txt" id="sortTxt"></p><span class="ask">Where should this live?</span></div></div>
-<div class="act">
-<button data-dest="note" style="background:var(--sage);box-shadow:0 10px 20px rgba(47,107,88,.3)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>Note</button>
-<button data-dest="journal" style="background:var(--sun);box-shadow:0 10px 20px rgba(217,98,43,.3)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Journal</button>
-<button data-dest="archive" style="background:#EADFD0;color:#4A3C30"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>Archive</button>
-</div>
-<h2>Tag for notes</h2>
-<div class="chips" id="sortTags"></div>
-<div class="newtag" id="sortNewTag"><input type="text" id="sortNewTagInp" maxlength="20" placeholder="New tag name" aria-label="New tag name"><button class="btn" id="sortNewTagOk" style="background:var(--coral);height:44px;padding:0 20px">Add</button></div>
-</div>
+<h2>Recently saved</h2>
+<div id="recent" style="display:flex;flex-direction:column;gap:10px"></div>
+<p class="hint" style="display:flex;gap:8px;align-items:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Everything stays on your phone. Works offline.</p>
 </section>
 
 <!-- Notes -->
 <section class="screen" id="notes">
 <div class="blob b-sage"></div>
 <div><p class="sub" id="notesCount">&nbsp;</p><h1>Notes</h1></div>
-<label class="searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="q" placeholder="Search notes" aria-label="Search notes"></label>
+<label class="searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="q" placeholder="Search notes or #tags" aria-label="Search notes"></label>
 <div class="chips scroll" id="noteTags"></div>
-<div id="noteEmpty" class="empty" style="display:none">No notes yet. Tap + to write one, or sort a thought into Notes.</div>
+<div class="tagbar" id="tagBar" hidden><span id="tagBarInfo"></span><button class="linkbtn" id="tagDelete">Delete tag</button></div>
+<div id="noteEmpty" class="empty" style="display:none">No notes here yet. Tap + to write one.</div>
 <div class="masonry" id="noteGrid"></div>
 </section>
 
@@ -64,43 +44,86 @@
 <section class="screen" id="journal">
 <div class="blob b-sun"></div>
 <div class="row" style="align-items:flex-start"><div><p class="sub" id="jMonth">&nbsp;</p><h1>Journal</h1></div>
-<div class="streak"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><span id="streak">0 day streak</span></div></div>
-<div class="strip" id="strip"></div>
-<h2>How do you feel?</h2>
-<div class="mood" id="mood">
-<button data-m="great"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2F6B58" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg>Great</button>
-<button data-m="okay"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D9622B" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9 15h6"/><path d="M9 9h.01M15 9h.01"/></svg>Okay</button>
-<button data-m="low"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6F5F52" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 16s1.5-2 4-2 4 2 4 2"/><path d="M9 9h.01M15 9h.01"/></svg>Low</button>
-<button data-m="tired"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6F5F52" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 15h8"/><path d="M8 9l2 1M16 9l-2 1"/></svg>Tired</button>
-<button data-m="sad"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D63A62" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 17c1-1.5 2.5-2 4-2s3 .5 4 2"/><path d="M9 9h.01M15 9h.01"/></svg>Sad</button>
+<div class="streak"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><span id="streak">0 days</span></div></div>
+<button class="btn" id="jNew" style="background:var(--sun);height:56px;box-shadow:0 12px 24px rgba(217,98,43,.3)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>New page</button>
+<p class="hint">Your pages are kept private here. Tap a page to read it.</p>
+<div id="jEmpty" class="empty" style="display:none">No pages yet. Tap New page and write as much as you like.</div>
+<div id="jList" style="display:flex;flex-direction:column;gap:6px"></div>
+</section>
+
+<!-- Voice -->
+<section class="screen" id="voice">
+<div class="blob b-rose"></div>
+<div><p class="sub" id="voiceSub">&nbsp;</p><h1>Voice</h1></div>
+<div class="paper rec-card">
+<div class="timer" id="recTime">0:00</div>
+<p class="sub" id="recState">Tap to record</p>
+<div class="rc">
+<button class="rbtn" id="recCancel" aria-label="Discard recording" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
+<button class="recbtn" id="recBtn" aria-label="Start or stop recording"><i></i></button>
+<button class="rbtn" id="recPause" aria-label="Pause recording" hidden></button>
 </div>
-<div class="paper">
-<textarea class="lined" id="jText" aria-label="Journal entry" placeholder="Today I…" style="height:160px"></textarea>
-<div class="chips"><button class="chip dash" data-add="Gratitude: " style="font-size:14px">+ Gratitude</button><button class="chip dash" data-add="Win: " style="font-size:14px">+ Win</button><button class="chip dash" data-add="Challenge: " style="font-size:14px">+ Challenge</button></div></div>
-<button class="btn" id="jSave" style="background:var(--sun);height:54px;box-shadow:0 12px 24px rgba(217,98,43,.3)">Save entry</button>
+<p class="hint">Record for as long as you like. Saved on this phone, no internet needed. Keep the screen on while recording.</p>
+</div>
+<h2>Recordings</h2>
+<div id="vEmpty" class="empty" style="display:none">No recordings yet.</div>
+<div id="vList" style="display:flex;flex-direction:column;gap:12px"></div>
+<p class="hint" id="vStorage"></p>
 </section>
 
 <button class="fab" id="fab" aria-label="New note"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button>
 
 <nav aria-label="Main navigation">
 <button data-t="dump" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span class="l">Dump</span></button>
-<button data-t="sort"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2-10 5 10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg><span class="l">Sort</span><span class="bd" id="navBadge" hidden>0</span></button>
 <button data-t="notes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span class="l">Notes</span></button>
 <button data-t="journal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span class="l">Journal</span></button>
+<button data-t="voice"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v4"/></svg><span class="l">Voice</span></button>
 </nav>
 </div>
 
 <!-- Note editor -->
 <div class="sheet-bg" id="editor">
 <div class="sheet" role="dialog" aria-label="Note editor">
-<div class="row"><h2 id="edTitle">New note</h2><button class="small-btn" id="edClose" style="margin:0">Close</button></div>
-<input type="text" id="edName" maxlength="80" placeholder="Title" aria-label="Title">
-<textarea id="edBody" placeholder="Write your note…" aria-label="Note body"></textarea>
+<div class="row"><h2 id="edTitle">New note</h2><button class="small-btn" id="edClose">Close</button></div>
+<input type="text" class="title" id="edName" maxlength="80" placeholder="Title" aria-label="Title">
+<textarea class="plain" id="edBody" placeholder="Write your note… you can type #tags too" aria-label="Note body"></textarea>
 <div class="chips" id="edTags"></div>
+<div class="row"><button class="pinbtn" id="edPin" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l-1 7 3 3v2H7v-2l3-3-1-7z"/></svg><span>Pin to top</span></button></div>
 <div class="row" style="gap:10px">
 <button class="btn" id="edDelete" style="background:#EADFD0;color:#7A2E12;flex:0 0 auto">Delete</button>
 <button class="btn" id="edSave" style="background:var(--sage);flex:1">Save note</button>
 </div>
+</div></div>
+
+<!-- Journal page -->
+<div class="sheet-bg" id="pageSheet">
+<div class="sheet" role="dialog" aria-label="Journal page">
+<div class="row"><div><p class="sub" id="pgDate">&nbsp;</p><h2 id="pgTitle">New page</h2></div><button class="small-btn" id="pgClose">Close</button></div>
+<div class="mood" id="mood">
+<button data-m="great" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2F6B58" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg>Great</button>
+<button data-m="okay" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D9622B" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9 15h6"/><path d="M9 9h.01M15 9h.01"/></svg>Okay</button>
+<button data-m="low" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6F5F52" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 16s1.5-2 4-2 4 2 4 2"/><path d="M9 9h.01M15 9h.01"/></svg>Low</button>
+<button data-m="tired" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6F5F52" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 15h8"/><path d="M8 9l2 1M16 9l-2 1"/></svg>Tired</button>
+<button data-m="sad" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D63A62" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 17c1-1.5 2.5-2 4-2s3 .5 4 2"/><path d="M9 9h.01M15 9h.01"/></svg>Sad</button>
+</div>
+<div class="paper">
+<textarea class="lined" id="pgText" aria-label="Page text" placeholder="Write freely…" style="height:224px"></textarea>
+<div class="chips"><button class="tagchip dash" type="button" data-add="Gratitude: ">+ Gratitude</button><button class="tagchip dash" type="button" data-add="Win: ">+ Win</button><button class="tagchip dash" type="button" data-add="Challenge: ">+ Challenge</button></div></div>
+<div class="row" style="gap:10px">
+<button class="btn" id="pgDelete" style="background:#EADFD0;color:#7A2E12;flex:0 0 auto">Delete</button>
+<button class="btn" id="pgSave" style="background:var(--sun);flex:1">Save page</button>
+</div>
+</div></div>
+
+<!-- Settings -->
+<div class="sheet-bg" id="settings">
+<div class="sheet" role="dialog" aria-label="Settings">
+<div class="row"><h2>Settings</h2><button class="small-btn" id="stClose">Close</button></div>
+<div class="setrow"><b>Back up notes and journal</b><p class="hint">Saves a file with your notes, journal pages and tags. Keep it somewhere safe. Reinstalling the app erases its data.</p>
+<div class="row" style="gap:10px;justify-content:flex-start"><button class="btn" id="stExport" style="background:var(--sage);height:46px">Export</button><button class="btn" id="stImport" style="background:#fff;color:var(--ink);border:1px solid var(--line);height:46px">Import</button></div>
+<input type="file" id="stFile" accept=".json,application/json" hidden></div>
+<div class="setrow"><b>Voice recordings</b><p class="hint">Recordings stay on this phone and are not part of the backup. Use Share on a recording to send it to another app.</p></div>
+<p class="hint" id="stInfo"></p>
 </div></div>
 
 <div class="toast" id="toast" role="status"></div>
