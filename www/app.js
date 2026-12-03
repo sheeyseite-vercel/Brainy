@@ -72,12 +72,21 @@
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } }
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
   var toastTimer;
-  function toast(msg) {
+  function toast(msg, actionLabel, actionFn) {
     var t = $('#toast');
-    t.textContent = msg;
+    clear(t);
+    t.appendChild(h('span', { text: msg }));
+    if (actionLabel) {
+      t.appendChild(h('button', { class: 'toast-act', type: 'button', text: actionLabel, onclick: function () {
+        t.classList.remove('on', 'act');
+        clearTimeout(toastTimer);
+        actionFn();
+      } }));
+    }
+    t.classList.toggle('act', !!actionLabel);
     t.classList.add('on');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2000);
+    toastTimer = setTimeout(function () { t.classList.remove('on', 'act'); }, actionLabel ? 6000 : 2000);
   }
   function deriveTitle(text) {
     var first = String(text || '').split('\n')[0].trim();
@@ -162,13 +171,13 @@
   /* ---------- state ---------- */
   var state = load();
   function blank() {
-    return { v: 2, notes: [], pages: [], voices: [], tags: DEFAULT_TAGS.map(function (t) { return { name: t.name, color: t.color }; }) };
+    return { v: 2, notes: [], pages: [], voices: [], settings: {}, tags: DEFAULT_TAGS.map(function (t) { return { name: t.name, color: t.color }; }) };
   }
   function load() {
     try {
       var s = JSON.parse(lsGet(KEY));
       if (s && s.v === 2 && Array.isArray(s.notes)) {
-        s.pages = s.pages || []; s.voices = s.voices || []; s.tags = s.tags || [];
+        s.pages = s.pages || []; s.voices = s.voices || []; s.tags = s.tags || []; s.settings = s.settings || {};
         return s;
       }
     } catch (e) { /* ignore */ }
@@ -195,6 +204,12 @@
     return st;
   }
   function save() { lsSet(KEY, JSON.stringify(state)); }
+  function cfg() {
+    var c = state.settings;
+    if (!c.remind) c.remind = { on: false, time: '21:00' };
+    if (!c.rate) c.rate = 1;
+    return c;
+  }
 
   /* ---------- sheets + navigation ---------- */
   var current = 'dump';
@@ -365,12 +380,30 @@
     renderAll();
   });
   $('#edDelete').addEventListener('click', function () {
-    if (!edId || !window.confirm('Delete this note?')) return;
-    state.notes = state.notes.filter(function (x) { return x.id !== edId; });
+    if (!edId) return;
+    var idx = -1, n = null;
+    state.notes.forEach(function (x, i) { if (x.id === edId) { idx = i; n = x; } });
+    if (!n) return;
+    state.notes.splice(idx, 1);
     save();
     closeSheet('editor');
-    toast('Note deleted');
     renderAll();
+    toast('Note deleted', 'Undo', function () {
+      state.notes.splice(Math.min(idx, state.notes.length), 0, n);
+      save();
+      renderAll();
+    });
+  });
+  function shareText(title, text) {
+    if (isNative && Plug.Share) return Plug.Share.share({ title: title, text: text, dialogTitle: 'Share note' });
+    if (navigator.share) return navigator.share({ title: title, text: text });
+    if (navigator.clipboard) return navigator.clipboard.writeText(text).then(function () { toast('Copied to clipboard'); });
+    return Promise.resolve();
+  }
+  $('#edShare').addEventListener('click', function () {
+    var t = $('#edName').value.trim(), b = $('#edBody').value.trim();
+    if (!t && !b) { toast('Nothing to share'); return; }
+    shareText(t || 'Note', (t && b && b !== t && b.indexOf(t) !== 0) ? t + '\n\n' + b : (b || t)).catch(function () { /* cancelled */ });
   });
 
   /* ---------- journal ---------- */
@@ -463,13 +496,40 @@
     renderAll();
   });
   $('#pgDelete').addEventListener('click', function () {
-    if (!pgId || !window.confirm('Delete this page?')) return;
-    state.pages = state.pages.filter(function (x) { return x.id !== pgId; });
+    if (!pgId) return;
+    var idx = -1, pg = null;
+    state.pages.forEach(function (x, i) { if (x.id === pgId) { idx = i; pg = x; } });
+    if (!pg) return;
+    state.pages.splice(idx, 1);
     save();
     $('#pgText').value = '';
     closeSheet('pageSheet');
-    toast('Page deleted');
     renderAll();
+    toast('Page deleted', 'Undo', function () {
+      state.pages.splice(Math.min(idx, state.pages.length), 0, pg);
+      save();
+      renderAll();
+    });
+  });
+  var PROMPTS = [
+    'What is one thing I am grateful for today?',
+    'What took most of my energy today, and why?',
+    'What made me smile today?',
+    'What am I avoiding, and what is the smallest step I can take?',
+    'What did I learn today?',
+    'If today had a title, what would it be?',
+    'Who do I want to thank or call?',
+    'What would make tomorrow a good day?',
+    'What is on my mind that I have not said out loud?',
+    'What am I proud of this week?',
+    'What do I need to let go of?',
+    'How did I take care of myself today?'
+  ];
+  $('#pgPrompt').addEventListener('click', function () {
+    var t = $('#pgText'), p = PROMPTS[Math.floor(Math.random() * PROMPTS.length)];
+    t.value = t.value + (t.value && !/\n$/.test(t.value) ? '\n' : '') + p + '\n';
+    if (!pgId) lsSet(DRAFT_PAGE, t.value);
+    t.focus();
   });
 
   /* ---------- voice recordings (stored on the phone, no internet) ---------- */
@@ -618,6 +678,10 @@
 
   /* playback */
   var player = new Audio(), playId = null, playUrl = null, vRefs = {};
+  var RATES = [1, 1.25, 1.5, 2];
+  function applyRate() { player.defaultPlaybackRate = cfg().rate; player.playbackRate = cfg().rate; }
+  function cycleRate() { var i = RATES.indexOf(cfg().rate); cfg().rate = RATES[(i + 1) % RATES.length]; save(); applyRate(); }
+  applyRate();
   function curDur(id) { var v = state.voices.filter(function (x) { return x.id === id; })[0]; return v ? v.dur : 0; }
   function updPlayUI() {
     Object.keys(vRefs).forEach(function (id) {
@@ -641,6 +705,7 @@
       playUrl = URL.createObjectURL(blob);
       playId = id;
       player.src = playUrl;
+      applyRate();
       player.onloadedmetadata = function () {
         player.onloadedmetadata = null;
         if (!isFinite(player.duration)) {
@@ -690,13 +755,21 @@
     }).catch(function () { toast('Could not share this recording'); });
   }
   function deleteVoice(v) {
-    if (!window.confirm('Delete this recording?')) return;
+    var idx = state.voices.indexOf(v);
+    if (idx < 0) return;
     if (playId === v.id) { player.pause(); playId = null; }
-    tx('audio', 'readwrite', function (s) { return s['delete'](v.id); }).catch(function () { /* ignore */ });
-    state.voices = state.voices.filter(function (x) { return x.id !== v.id; });
+    state.voices.splice(idx, 1);
     save();
-    toast('Recording deleted');
     renderAll();
+    var timer = setTimeout(function () {
+      tx('audio', 'readwrite', function (st) { return st['delete'](v.id); }).catch(function () { /* ignore */ });
+    }, 6500);
+    toast('Recording deleted', 'Undo', function () {
+      clearTimeout(timer);
+      state.voices.splice(Math.min(idx, state.voices.length), 0, v);
+      save();
+      renderAll();
+    });
   }
   function renameVoice(v) {
     var name = window.prompt('Rename recording', v.name);
@@ -727,6 +800,7 @@
         h('span', { class: 'vmeta', text: shortDate(v.ts) + ' · ' + timeStr(v.ts) + ' · ' + fmtDur(v.dur) + ' · ' + fmtSize(v.size || 0) }),
         h('div', { class: 'vplay' }, [btn, range, time]),
         h('div', { class: 'vact' }, [
+          h('button', { type: 'button', class: 'spd', text: cfg().rate + 'x', 'aria-label': 'Playback speed', onclick: function () { cycleRate(); renderVoice(); } }),
           h('button', { type: 'button', html: ICON.share + '<span>Share</span>', onclick: function () { shareVoice(v); } }),
           h('button', { type: 'button', class: 'del', html: ICON.trash + '<span>Delete</span>', onclick: function () { deleteVoice(v); } })
         ])
@@ -742,8 +816,10 @@
     return JSON.stringify({ app: 'brainy', v: 2, exported: new Date().toISOString(), notes: state.notes, pages: state.pages, tags: state.tags }, null, 2);
   }
   $('#openSettings').addEventListener('click', function () {
-    var info = state.notes.length + ' notes · ' + state.pages.length + ' journal pages · ' + state.tags.length + ' tags';
+    function pl(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+    var info = pl(state.notes.length, 'note') + ' · ' + pl(state.pages.length, 'journal page') + ' · ' + pl(state.tags.length, 'tag');
     $('#stInfo').textContent = info;
+    refreshSettings();
     openSheet('settings');
   });
   $('#stClose').addEventListener('click', function () { closeSheet('settings'); });
@@ -781,6 +857,120 @@
     fr.readAsText(f);
   });
 
+  /* ---------- daily reminder ---------- */
+  function applyReminder() {
+    var r = cfg().remind, LN = Plug.LocalNotifications;
+    if (!isNative || !LN) return Promise.resolve();
+    return LN.cancel({ notifications: [{ id: 1 }] }).catch(function () { /* ignore */ }).then(function () {
+      if (!r.on) return null;
+      var p = r.time.split(':');
+      return LN.schedule({ notifications: [{ id: 1, title: 'Brainy', body: "Take a minute to write today's journal page.", schedule: { on: { hour: +p[0], minute: +p[1] }, allowWhileIdle: true } }] });
+    });
+  }
+  $('#remOn').addEventListener('change', function () {
+    var r = cfg().remind, box = this;
+    function off(msg) { box.checked = false; r.on = false; save(); toast(msg); }
+    if (!box.checked) { r.on = false; save(); applyReminder(); toast('Reminder off'); return; }
+    if (!isNative || !Plug.LocalNotifications) { off('Reminders work in the installed app'); return; }
+    Plug.LocalNotifications.requestPermissions().then(function (st) {
+      if (!st || st.display !== 'granted') { off('Allow notifications to get reminders'); return null; }
+      r.on = true; save();
+      return applyReminder().then(function () { toast('Reminder set for ' + r.time); });
+    }).catch(function () { off('Could not set the reminder'); });
+  });
+  $('#remTime').addEventListener('change', function () {
+    var r = cfg().remind;
+    r.time = this.value || '21:00';
+    save();
+    if (r.on) applyReminder().then(function () { toast('Reminder set for ' + r.time); }).catch(function () { toast('Could not set the reminder'); });
+  });
+  function refreshSettings() {
+    $('#remOn').checked = !!cfg().remind.on;
+    $('#remTime').value = cfg().remind.time || '21:00';
+    $('#stLock').textContent = cfg().pin ? 'Turn off' : 'Turn on';
+  }
+
+  /* ---------- app lock (PIN) ---------- */
+  var lockMode = null, lockBuf = '', lockFirst = '', hiddenAt = 0;
+  function fnv(str) { var x = 2166136261; for (var i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 16777619); } return String(x >>> 0); }
+  function sha(str) {
+    if (!window.crypto || !crypto.subtle || !window.TextEncoder) return Promise.resolve(fnv(str));
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function (b) {
+      return Array.prototype.map.call(new Uint8Array(b), function (x) { return pad(x.toString(16), 2); }).join('');
+    });
+  }
+  var LOCK_TITLES = { unlock: 'Enter your PIN', set1: 'Choose a 4-digit PIN', set2: 'Repeat the PIN', off: 'Enter your PIN to turn off the lock' };
+  function renderDots() { $$('#lockDots i').forEach(function (d, i) { d.classList.toggle('on', i < lockBuf.length); }); }
+  function showLock(mode) {
+    lockMode = mode; lockBuf = ''; lockFirst = '';
+    $('#lockTitle').textContent = LOCK_TITLES[mode];
+    $('#lockMsg').innerHTML = '&nbsp;';
+    $('#lockCancel').hidden = mode === 'unlock';
+    renderDots();
+    $('#lock').hidden = false;
+  }
+  function hideLock() { $('#lock').hidden = true; lockMode = null; lockBuf = ''; }
+  function lockSubmit() {
+    var pin = lockBuf;
+    lockBuf = '';
+    renderDots();
+    if (lockMode === 'unlock' || lockMode === 'off') {
+      var pc = cfg().pin;
+      if (!pc) { hideLock(); return; }
+      sha(pc.salt + pin).then(function (hx) {
+        if (hx === pc.hash) {
+          if (lockMode === 'off') { cfg().pin = null; save(); toast('Lock turned off'); refreshSettings(); }
+          hideLock();
+        } else {
+          $('#lockMsg').textContent = 'Wrong PIN, try again';
+        }
+      });
+    } else if (lockMode === 'set1') {
+      lockFirst = pin; lockMode = 'set2';
+      $('#lockTitle').textContent = LOCK_TITLES.set2;
+      $('#lockMsg').innerHTML = '&nbsp;';
+    } else if (lockMode === 'set2') {
+      if (pin !== lockFirst) {
+        lockMode = 'set1'; lockFirst = '';
+        $('#lockTitle').textContent = LOCK_TITLES.set1;
+        $('#lockMsg').textContent = 'The PINs did not match, try again';
+        return;
+      }
+      var salt = uid();
+      sha(salt + pin).then(function (hx) {
+        cfg().pin = { salt: salt, hash: hx };
+        save();
+        hideLock();
+        toast('App lock is on');
+        refreshSettings();
+      });
+    }
+  }
+  function lockKey(k) {
+    if (!lockMode) return;
+    if (k === 'del') { lockBuf = lockBuf.slice(0, -1); renderDots(); return; }
+    if (lockBuf.length >= 4) return;
+    lockBuf += k;
+    renderDots();
+    if (lockBuf.length === 4) setTimeout(lockSubmit, 120);
+  }
+  (function buildPad() {
+    var pad9 = $('#lockPad');
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9'].forEach(function (k) {
+      pad9.appendChild(h('button', { type: 'button', text: k, onclick: function () { lockKey(k); } }));
+    });
+    pad9.appendChild(h('button', { type: 'button', class: 'ghosty', 'aria-hidden': 'true', tabindex: '-1' }));
+    pad9.appendChild(h('button', { type: 'button', text: '0', onclick: function () { lockKey('0'); } }));
+    pad9.appendChild(h('button', { type: 'button', class: 'ghosty', 'aria-label': 'Delete digit', html: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2B2118" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-6 8 6 8h13a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z"/><path d="m18 9-6 6M12 9l6 6"/></svg>', onclick: function () { lockKey('del'); } }));
+  })();
+  $('#lockCancel').addEventListener('click', hideLock);
+  $('#stLock').addEventListener('click', function () { showLock(cfg().pin ? 'off' : 'set1'); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (cfg().pin && hiddenAt && Date.now() - hiddenAt > 15000 && !lockMode) showLock('unlock');
+  });
+  if (cfg().pin) showLock('unlock');
+
   /* ---------- render + start ---------- */
   function renderAll() {
     if (current === 'dump') renderDump();
@@ -793,6 +983,7 @@
   var AppP = Plug.App;
   if (isNative && AppP && AppP.addListener) {
     AppP.addListener('backButton', function () {
+      if (lockMode) { if (lockMode !== 'unlock') hideLock(); return; }
       if (closeTopSheet()) return;
       if (current !== 'dump') { go('dump'); return; }
       AppP.exitApp();

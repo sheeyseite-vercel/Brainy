@@ -88,7 +88,7 @@
 <input type="text" class="title" id="edName" maxlength="80" placeholder="Title" aria-label="Title">
 <textarea class="plain" id="edBody" placeholder="Write your note… you can type #tags too" aria-label="Note body"></textarea>
 <div class="chips" id="edTags"></div>
-<div class="row"><button class="pinbtn" id="edPin" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l-1 7 3 3v2H7v-2l3-3-1-7z"/></svg><span>Pin to top</span></button></div>
+<div class="row" style="justify-content:flex-start"><button class="pinbtn" id="edShare" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v14"/></svg><span>Share</span></button><button class="pinbtn" id="edPin" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l-1 7 3 3v2H7v-2l3-3-1-7z"/></svg><span>Pin to top</span></button></div>
 <div class="row" style="gap:10px">
 <button class="btn" id="edDelete" style="background:#EADFD0;color:#7A2E12;flex:0 0 auto">Delete</button>
 <button class="btn" id="edSave" style="background:var(--sage);flex:1">Save note</button>
@@ -108,7 +108,7 @@
 </div>
 <div class="paper">
 <textarea class="lined" id="pgText" aria-label="Page text" placeholder="Write freely…" style="height:224px"></textarea>
-<div class="chips"><button class="tagchip dash" type="button" data-add="Gratitude: ">+ Gratitude</button><button class="tagchip dash" type="button" data-add="Win: ">+ Win</button><button class="tagchip dash" type="button" data-add="Challenge: ">+ Challenge</button></div></div>
+<div class="chips"><button class="tagchip dash" type="button" data-add="Gratitude: ">+ Gratitude</button><button class="tagchip dash" type="button" data-add="Win: ">+ Win</button><button class="tagchip dash" type="button" data-add="Challenge: ">+ Challenge</button><button class="tagchip dash" type="button" id="pgPrompt">Need a prompt?</button></div></div>
 <div class="row" style="gap:10px">
 <button class="btn" id="pgDelete" style="background:#EADFD0;color:#7A2E12;flex:0 0 auto">Delete</button>
 <button class="btn" id="pgSave" style="background:var(--sun);flex:1">Save page</button>
@@ -123,7 +123,20 @@
 <div class="row" style="gap:10px;justify-content:flex-start"><button class="btn" id="stExport" style="background:var(--sage);height:46px">Export</button><button class="btn" id="stImport" style="background:#fff;color:var(--ink);border:1px solid var(--line);height:46px">Import</button></div>
 <input type="file" id="stFile" accept=".json,application/json" hidden></div>
 <div class="setrow"><b>Voice recordings</b><p class="hint">Recordings stay on this phone and are not part of the backup. Use Share on a recording to send it to another app.</p></div>
+<div class="setrow"><div class="row"><b>Daily journal reminder</b><label class="switch"><input type="checkbox" id="remOn" aria-label="Daily reminder"><span></span></label></div>
+<div class="row"><span class="hint">Reminder time</span><input type="time" id="remTime" value="21:00" class="timeinp" aria-label="Reminder time"></div></div>
+<div class="setrow"><b>App lock</b><p class="hint">Ask for a 4-digit PIN when the app opens. If you forget it, the only way back in is clearing the app's data, which erases everything. Export a backup first.</p>
+<div class="row" style="justify-content:flex-start"><button class="btn" id="stLock" style="background:#2B2118;height:46px">Turn on</button></div></div>
 <p class="hint" id="stInfo"></p>
+</div></div>
+
+<div id="lock" hidden>
+<div class="lockbox">
+<h2 id="lockTitle">Enter your PIN</h2>
+<div class="dots" id="lockDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<p class="hint" id="lockMsg">&nbsp;</p>
+<div class="keypad" id="lockPad"></div>
+<button class="linkbtn" id="lockCancel" style="color:var(--muted)" hidden>Cancel</button>
 </div></div>
 
 <div class="toast" id="toast" role="status"></div>

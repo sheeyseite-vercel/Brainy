@@ -119,3 +119,24 @@ nav button.on[data-t=voice]{background:var(--rose)}
 .setrow b{font-size:16px}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#2B2118;color:#fff;padding:12px 20px;border-radius:22px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:86%;text-align:center}
 .toast.on{opacity:1}
+
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;padding-right:10px}
+.toast-act{border:none;background:#F5B93A;color:#2B2118;font-weight:800;font-size:14px;height:34px;padding:0 14px;border-radius:17px}
+.vact .spd{min-width:56px;justify-content:center}
+.switch{position:relative;width:52px;height:30px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.switch span{position:absolute;inset:0;background:#D8C9B6;border-radius:15px;transition:.2s}
+.switch span:before{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked+span{background:#2E9E5B}
+.switch input:checked+span:before{transform:translateX(22px)}
+.timeinp{height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 10px;font-size:16px;font-family:inherit;color:var(--ink)}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))}
+#lock[hidden]{display:none}
+.lockbox{width:100%;max-width:320px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.dots{display:flex;gap:16px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #2B2118;display:block}
+.dots i.on{background:#2B2118}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%}
+.keypad button{height:68px;border-radius:34px;border:1px solid var(--line);background:#fff;font-size:26px;font-weight:700;font-family:var(--serif)}
+.keypad button:active{background:#EADFD0}
+.keypad .ghosty{border:none;background:transparent}
